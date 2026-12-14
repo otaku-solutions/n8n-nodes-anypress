@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.1 (2026-12-14)
+
+Changes from n8n's second review. Nothing changes for existing workflows.
+
+- 'Find Site By' is marked required (it always has a value).
+- The codex files name the current node versions: 1.2 for AnyPress, 1.1 for the trigger.
+
 ## 0.3.0 (2026-12-08)
 
 Changes from n8n's review. Workflows made with earlier versions keep working: their nodes stay on the old versions and keep their fields where they were.

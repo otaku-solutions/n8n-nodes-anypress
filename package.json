@@ -1,6 +1,6 @@
 {
 	"name": "n8n-nodes-anypress",
-	"version": "0.3.0",
+	"version": "0.3.1",
 	"description": "n8n nodes for AnyPress: create, get, suspend, resume and delete WordPress sites, and start a workflow when a site is ready",
 	"license": "MIT",
 	"homepage": "https://anypress.io/automate",
@@ -19,7 +19,7 @@
 	},
 	"repository": {
 		"type": "git",
-		"url": "git+https://github.com/hamchowderr/n8n-nodes-anypress.git"
+		"url": "git+https://github.com/otaku-solutions/n8n-nodes-anypress.git"
 	},
 	"scripts": {
 		"build": "n8n-node build",
@@ -58,6 +58,6 @@
 		"n8n-workflow": "*"
 	},
 	"bugs": {
-		"url": "https://github.com/hamchowderr/n8n-nodes-anypress/issues"
+		"url": "https://github.com/otaku-solutions/n8n-nodes-anypress/issues"
 	}
 }

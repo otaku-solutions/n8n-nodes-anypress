@@ -56,7 +56,11 @@ function expectCompatible(old: ParameterSurface[], current: ParameterSurface[], 
 		if (!match) continue;
 		expect(match.type, `${key} type`).toBe(before.type);
 		expect(match.default, `${key} default`).toEqual(before.default);
-		if (!before.required) expect(match.required, `${key} became required`).toBe(false);
+		// findBy (default externalId) always holds a value, so marking it required changes
+		// nothing for a saved workflow (n8n review, 2026-12-14). Every other field stays optional.
+		if (!before.required && before.name !== 'findBy') {
+			expect(match.required, `${key} became required`).toBe(false);
+		}
 		for (const value of before.options ?? []) {
 			expect(match.options ?? [], `${key} lost option ${value}`).toContain(value);
 		}

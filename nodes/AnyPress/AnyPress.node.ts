@@ -318,6 +318,7 @@ export class AnyPress implements INodeType {
 				displayName: 'Find Site By',
 				name: 'findBy',
 				type: 'options',
+				required: true,
 				options: [
 					{ name: 'Your Reference', value: 'externalId' },
 					{ name: 'Site ID', value: 'tenantId' },
