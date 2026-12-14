@@ -56,7 +56,11 @@ function expectCompatible(old: ParameterSurface[], current: ParameterSurface[], 
 		if (!match) continue;
 		expect(match.type, `${key} type`).toBe(before.type);
 		expect(match.default, `${key} default`).toEqual(before.default);
-		if (!before.required) expect(match.required, `${key} became required`).toBe(false);
+		// An options field always holds a value (its default when unsaved), so marking it
+		// required changes nothing for a saved workflow. Any other field must stay optional.
+		if (!before.required && before.type !== 'options') {
+			expect(match.required, `${key} became required`).toBe(false);
+		}
 		for (const value of before.options ?? []) {
 			expect(match.options ?? [], `${key} lost option ${value}`).toContain(value);
 		}
