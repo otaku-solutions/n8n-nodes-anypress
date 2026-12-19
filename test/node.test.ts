@@ -86,6 +86,50 @@ describe('Site: Create', () => {
 		expect(sent(http).qs).toEqual({ productId: 'p1' });
 	});
 
+	it('sends the other documented create fields (CreateTenantParams)', async () => {
+		const http = httpMock(reply(200, { id: 't1', importCode: 'code', uploadUrl: 'https://upload.example.com' }));
+		await run(
+			[
+				{
+					additionalFields: {
+						password: 'test-pass-000',
+						snapshotId: ' s1 ',
+						demoDraftId: 'd1',
+						uploadCustomSnapshot: true,
+						wpOptions: { option: [{ name: 'blogdescription', value: 'Flowers' }, { name: ' ', value: 'x' }] },
+						phpConstants: { constant: [{ name: 'WP_MEMORY_LIMIT', value: '256M' }, { name: 'KEY', value: 'k', isPrivate: true }] },
+					},
+				},
+			],
+			http,
+		);
+		expect(sent(http).body).toMatchObject({
+			wordPressUserPassword: 'test-pass-000',
+			snapshotId: 's1',
+			demoDraftId: 'd1',
+			uploadCustomSnapshot: true,
+			wpOptions: { blogdescription: 'Flowers' },
+			phpConstants: { WP_MEMORY_LIMIT: { value: '256M', isPrivate: false }, KEY: { value: 'k', isPrivate: true } },
+		});
+	});
+
+	it('leaves the new fields out when they are empty', async () => {
+		const http = httpMock(reply(200, { id: 't1' }));
+		await run([{ additionalFields: { wpOptions: {}, phpConstants: { constant: [] }, uploadCustomSnapshot: false } }], http);
+		const body = sent(http).body as IDataObject;
+		for (const key of ['wordPressUserPassword', 'snapshotId', 'demoDraftId', 'uploadCustomSnapshot', 'wpOptions', 'phpConstants']) {
+			expect(body, key).not.toHaveProperty(key);
+		}
+	});
+
+	it('refuses to wait for a moved-in site before calling the API', async () => {
+		const http = httpMock(reply(200, { id: 't1' }));
+		await expect(run([{ waitUntilReady: true, additionalFields: { uploadCustomSnapshot: true } }], http)).rejects.toThrow(
+			"'Wait Until Ready' can't wait for a moved-in site [item 0]",
+		);
+		expect(http).not.toHaveBeenCalled();
+	});
+
 	it('refuses an email that is not one before calling the API', async () => {
 		const http = httpMock();
 		await expect(run([{ email: 'nathan' }], http)).rejects.toBeInstanceOf(NodeOperationError);

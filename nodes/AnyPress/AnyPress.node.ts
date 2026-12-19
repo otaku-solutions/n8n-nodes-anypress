@@ -22,8 +22,88 @@ const SITE_REF_OPERATIONS = ['get', 'suspend', 'resume', 'delete'];
 const UP_TO_1_1 = { '@version': [{ _cnd: { lte: 1.1 } }] };
 const FROM_1_2 = { '@version': [{ _cnd: { gte: 1.2 } }] };
 
+/** Create fields added in 0.4.0 (documented in CreateTenantParams), for every node version. */
+const CLIENT_PASSWORD: INodeProperties = {
+	displayName: 'Client Password',
+	name: 'password',
+	type: 'string',
+	typeOptions: { password: true },
+	default: '',
+	description: "The client's WordPress password. Empty, the client sets one from the link in the welcome email.",
+};
+const DEMO_DRAFT: INodeProperties = {
+	displayName: 'Demo Draft ID',
+	name: 'demoDraftId',
+	type: 'string',
+	default: '',
+	description:
+		"A demo your customer built and saved before checkout. The site gets the demo's pages, styles, header, footer, menus and photos. It must match the site type and can be used once. Not with 'Move In Existing Site'.",
+};
+const MOVE_IN: INodeProperties = {
+	displayName: 'Move In Existing Site',
+	name: 'uploadCustomSnapshot',
+	type: 'boolean',
+	default: false,
+	description:
+		"Whether to move in an existing WordPress site instead of building a new one. The answer has an 'importCode' for the AnyPress Export plugin and an 'uploadUrl' for the site's archive; the site is built once the archive arrives. Not with 'Snapshot ID' or 'Starting Site Group'.",
+};
+const PHP_CONSTANTS: INodeProperties = {
+	displayName: 'PHP Constants',
+	name: 'phpConstants',
+	type: 'fixedCollection',
+	typeOptions: { multipleValues: true },
+	default: {},
+	placeholder: 'Add Constant',
+	description: "PHP constants to define in the site's configuration, as define(name, value)",
+	options: [
+		{
+			displayName: 'Constant',
+			name: 'constant',
+			values: [
+				{ displayName: 'Name', name: 'name', type: 'string', default: '', placeholder: 'e.g. WP_MEMORY_LIMIT' },
+				{ displayName: 'Value', name: 'value', type: 'string', default: '' },
+				{
+					displayName: 'Private',
+					name: 'isPrivate',
+					type: 'boolean',
+					default: false,
+					description: 'Whether to hide the value in the AnyPress console',
+				},
+			],
+		},
+	],
+};
+const SNAPSHOT: INodeProperties = {
+	displayName: 'Snapshot ID',
+	name: 'snapshotId',
+	type: 'string',
+	default: '',
+	description: "The exact starting site snapshot to build from. Empty uses the latest one of 'Starting Site Group', or of the version.",
+};
+const WP_OPTIONS: INodeProperties = {
+	displayName: 'WordPress Options',
+	name: 'wpOptions',
+	type: 'fixedCollection',
+	typeOptions: { multipleValues: true },
+	default: {},
+	placeholder: 'Add Option',
+	description:
+		"WordPress options to set when the site is made, saved as given. Without them the site title is 'Site Name' and the admin email is 'Client Email'.",
+	options: [
+		{
+			displayName: 'Option',
+			name: 'option',
+			values: [
+				{ displayName: 'Name', name: 'name', type: 'string', default: '', placeholder: 'e.g. blogdescription' },
+				{ displayName: 'Value', name: 'value', type: 'string', default: '' },
+			],
+		},
+	],
+};
+
 /** Create's optional fields in node 1 and 1.1. */
 const CREATE_FIELDS: INodeProperties[] = [
+	CLIENT_PASSWORD,
 	{
 		displayName: 'Client Role',
 		name: 'role',
@@ -52,6 +132,8 @@ const CREATE_FIELDS: INodeProperties[] = [
 		placeholder: 'e.g. roseandfern.com',
 		description: "The client's own domain, if they have one. It can be added later instead.",
 	},
+	DEMO_DRAFT,
+	MOVE_IN,
 	{
 		displayName: 'Notify the Owner',
 		name: 'notifyOwner',
@@ -59,6 +141,7 @@ const CREATE_FIELDS: INodeProperties[] = [
 		default: false,
 		description: 'Whether to email your client when the site is ready, with a link to set their password. Leave it off to tell them yourself.',
 	},
+	PHP_CONSTANTS,
 	{
 		displayName: 'Size',
 		name: 'size',
@@ -70,6 +153,7 @@ const CREATE_FIELDS: INodeProperties[] = [
 		],
 		default: 'small',
 	},
+	SNAPSHOT,
 	{
 		displayName: 'Starting Site Group',
 		name: 'groupName',
@@ -92,10 +176,12 @@ const CREATE_FIELDS: INodeProperties[] = [
 		default: 15,
 		description: 'How long Wait Until Ready waits before giving up',
 	},
+	WP_OPTIONS,
 ];
 
 /** Create's optional fields from node 1.2: the old ones plus storefront, reference and wait. */
 const CREATE_FIELDS_1_2: INodeProperties[] = [
+	CLIENT_PASSWORD,
 	{
 		displayName: 'Client Role',
 		name: 'role',
@@ -124,6 +210,8 @@ const CREATE_FIELDS_1_2: INodeProperties[] = [
 		placeholder: 'e.g. roseandfern.com',
 		description: "The client's own domain, if they have one. It can be added later instead.",
 	},
+	DEMO_DRAFT,
+	MOVE_IN,
 	{
 		displayName: 'Notify the Owner',
 		name: 'notifyOwner',
@@ -131,6 +219,7 @@ const CREATE_FIELDS_1_2: INodeProperties[] = [
 		default: false,
 		description: 'Whether to email your client when the site is ready, with a link to set their password. Leave it off to tell them yourself.',
 	},
+	PHP_CONSTANTS,
 	{
 		displayName: 'Size',
 		name: 'size',
@@ -142,6 +231,7 @@ const CREATE_FIELDS_1_2: INodeProperties[] = [
 		],
 		default: 'small',
 	},
+	SNAPSHOT,
 	{
 		displayName: 'Starting Site Group',
 		name: 'groupName',
@@ -173,6 +263,7 @@ const CREATE_FIELDS_1_2: INodeProperties[] = [
 		description:
 			'Whether to wait for the site to be built before going on (usually a few minutes). Off, the node answers at once and the AnyPress Trigger tells you when the site is ready.',
 	},
+	WP_OPTIONS,
 	{
 		displayName: 'Your Reference',
 		name: 'externalId',
@@ -521,6 +612,12 @@ async function createSite(this: IExecuteFunctions, i: number, storefront: IDataO
 		groupName?: string;
 		versionId?: string;
 		waitMinutes?: number;
+		password?: string;
+		demoDraftId?: string;
+		uploadCustomSnapshot?: boolean;
+		snapshotId?: string;
+		phpConstants?: { constant?: Array<{ name?: string; value?: string; isPrivate?: boolean }> };
+		wpOptions?: { option?: Array<{ name?: string; value?: string }> };
 	};
 
 	const body: IDataObject = { name: (this.getNodeParameter('name', i) as string).trim() };
@@ -542,11 +639,31 @@ async function createSite(this: IExecuteFunctions, i: number, storefront: IDataO
 		body.wordPressUserName = extra.username?.trim() || email;
 		body.wordPressUserRole = extra.role || 'administrator';
 	}
-	for (const field of ['customDomainName', 'size', 'groupName', 'versionId'] as const) {
+	if (email && extra.password) body.wordPressUserPassword = extra.password;
+	for (const field of ['customDomainName', 'size', 'groupName', 'versionId', 'snapshotId', 'demoDraftId'] as const) {
 		const value = extra[field]?.trim();
 		if (value) body[field] = value;
 	}
 	if (extra.notifyOwner) body.notifyOwner = true;
+	if (extra.uploadCustomSnapshot) body.uploadCustomSnapshot = true;
+	const wpOptions = (extra.wpOptions?.option ?? []).filter((o) => o.name?.trim());
+	if (wpOptions.length) {
+		body.wpOptions = Object.fromEntries(wpOptions.map((o) => [o.name!.trim(), o.value ?? '']));
+	}
+	const constants = (extra.phpConstants?.constant ?? []).filter((c) => c.name?.trim());
+	if (constants.length) {
+		body.phpConstants = Object.fromEntries(
+			constants.map((c) => [c.name!.trim(), { value: c.value ?? '', isPrivate: c.isPrivate === true }]),
+		);
+	}
+
+	const waitUntilReady = optional.call(this, 'waitUntilReady', i, false) as boolean;
+	if (extra.uploadCustomSnapshot && waitUntilReady) {
+		throw new NodeOperationError(this.getNode(), `'Wait Until Ready' can't wait for a moved-in site [item ${i}]`, {
+			itemIndex: i,
+			description: `A moved-in site waits for its archive, so it is not ready until you upload it. Turn off 'Wait Until Ready' when 'Move In Existing Site' is on, and use the AnyPress Trigger to hear when it is ready.`,
+		});
+	}
 
 	const created = (await anyPressApiRequest.call(
 		this,
@@ -556,7 +673,7 @@ async function createSite(this: IExecuteFunctions, i: number, storefront: IDataO
 		body,
 		{ itemIndex: i },
 	)) as IDataObject;
-	if (!optional.call(this, 'waitUntilReady', i, false)) return created;
+	if (!waitUntilReady) return created;
 
 	const deadline = Date.now() + (extra.waitMinutes ?? 15) * 60_000;
 	const ref = { ...storefront, tenantId: created.id as string };

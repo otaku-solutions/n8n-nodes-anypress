@@ -151,7 +151,7 @@ A storefront's own key works on that storefront. A partner key works on every st
 
 | Operation | What it does |
 |---|---|
-| Create | Builds a site from your starting site. Under **Additional Fields**, **Your Reference** (an order or deal number, say) makes a repeat create answer with the site already made, so a retried workflow never builds two. Turn on **Wait Until Ready**, also under Additional Fields, to wait for the build, or use the trigger |
+| Create | Builds a site from your starting site. Under **Additional Fields**, **Your Reference** (an order or deal number, say) makes a repeat create answer with the site already made, so a retried workflow never builds two. Turn on **Wait Until Ready**, also under Additional Fields, to wait for the build, or use the trigger. Additional Fields also set the client's password, an exact snapshot, a saved demo draft, WordPress options and PHP constants, or move in an existing site (the answer has the import code and upload address) |
 | Get | The site, its status and its address, by your reference or its site ID |
 | Suspend | Takes the site offline, backing it up first (turn off **Back Up First** under Options to skip the backup) |
 | Resume | Brings it back online |

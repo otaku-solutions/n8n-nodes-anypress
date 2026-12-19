@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0 (2026-12-19)
+
+Create covers every documented field of the AnyPress API. Nothing changes for existing workflows.
+
+- New under Additional Fields on Create: **Client Password**, **Snapshot ID**, **Demo Draft ID**, **Move In Existing Site**, **WordPress Options** and **PHP Constants**.
+- With **Move In Existing Site**, the answer carries the import code and upload address; **Wait Until Ready** can't be used with it, since the site waits for its archive.
+
 ## 0.3.1 (2026-12-14)
 
 Changes from n8n's second review. Nothing changes for existing workflows.
