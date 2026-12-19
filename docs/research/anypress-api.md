@@ -16,7 +16,7 @@ Source of truth: `hamchowderr/waas-provisioning-api` at `85377b8` (2026-12-01), 
 | Node operation | Method and path | Query | Body | Answer |
 |---|---|---|---|---|
 | Storefront list (load options) | `GET /v1/products` | none | none | `[{ id, name, … }]`; 403 for a storefront key |
-| Site: Create | `POST /v1/tenants` | `productId`? | `CreateTenantParams`: `name` (required), `externalId`, `wordPressUserEmail`, `wordPressUserName`, `wordPressUserRole`, `customDomainName`, `size`, `groupName`, `versionId`, `notifyOwner` | `CreateTenantCommandResult` (`id`, `externalId`, `baseDomain`, `customDomain`) |
+| Site: Create | `POST /v1/tenants` | `productId`? | `CreateTenantParams`: `name` (required), `externalId`, `wordPressUserEmail`, `wordPressUserName`, `wordPressUserRole`, `wordPressUserPassword`, `customDomainName`, `size`, `groupName`, `snapshotId`, `versionId`, `notifyOwner`, `demoDraftId`, `uploadCustomSnapshot`, `wpOptions`, `phpConstants` (`{ value, isPrivate }`). Not sent: deprecated `tenantName`, `tenantUserRole`, `tenantEmail`, `tenantPassword`; `asZip` (accepted for compatibility only) | `CreateTenantCommandResult` (`id`, `externalId`, `baseDomain`, `customDomain`, plus `uploadUrl` and `importCode` when moving in) |
 | Site: Get, and Create's wait loop | `GET /v1/tenants` | `tenantId` or `externalId`, `productId`? | none | array of `GetTenantQueryResult`; empty when nothing matches |
 | Site: Suspend | `POST /v1/tenants/suspend` | ref, `productId`? | `{ takeBackup }` | site |
 | Site: Resume | `POST /v1/tenants/resume` | ref, `productId`? | none | site |
@@ -53,3 +53,7 @@ Source of truth: `hamchowderr/waas-provisioning-api` at `85377b8` (2026-12-01), 
 ## 6. Not covered yet
 
 Endpoints a later version could add, all under `/v1/tenants` with the same `tenantId`/`externalId` ref: update options (`PUT`), move to a version, go live, restore, backups (list, create), domains (list, add, remove, set main, availability, search, buy), email packs, storage packs, sign-in link, handoff. Also `GET /v1/tenants` without a ref (a Site: Get Many).
+
+## 7. Field audit (2026-12-19)
+
+Every operation's query, path and body fields checked against `otaku-solutions/anypress-api` `openapi/*.yaml` (main, 2026-12-19). Only Create lacked fields; 0.4.0 adds them. The trigger sends `url`, `description`, `eventTypes`; `enabled` keeps its default (true).
